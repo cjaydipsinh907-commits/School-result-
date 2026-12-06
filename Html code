@@ -1,1 +1,352 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Result Demo</title>
 
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 15px;
+  background: #edf2f5;
+  font-family: Arial, sans-serif;
+  color: #172b3c;
+}
+
+.container {
+  max-width: 530px;
+  margin: 20px auto;
+}
+
+.search-box {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 2px 10px #0001;
+}
+
+h3 {
+  color: #b02d54;
+  margin: 5px;
+}
+
+.subtitle {
+  color: #14518b;
+  font-size: 14px;
+  margin: 10px 0;
+}
+
+select, input, button {
+  padding: 12px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+  margin: 4px;
+}
+
+button {
+  background: #188443;
+  color: white;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.result {
+  display: none;
+  background: white;
+  border: 2px solid #17436a;
+  border-radius: 7px;
+  padding: 12px;
+  margin-top: 15px;
+  position: relative;
+  overflow: hidden;
+}
+
+.heading {
+  background: #084577;
+  color: white;
+  text-align: center;
+  padding: 10px 4px;
+  margin-bottom: 5px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.heading.dark {
+  background: #032f50;
+}
+
+.notice {
+  background: #fff3cd;
+  padding: 10px;
+  text-align: center;
+  color: #a33;
+  font-weight: bold;
+  font-size: 12px;
+  margin: 12px 0;
+}
+
+.student {
+  border: 1px solid #64a77a;
+  padding: 12px;
+  border-radius: 5px;
+  margin: 10px 0;
+  line-height: 1.9;
+  font-size: 13px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+th, td {
+  border: 1px solid #86b79b;
+  padding: 9px 4px;
+  text-align: center;
+}
+
+th {
+  background: #e6f5e9;
+  color: #277346;
+}
+
+.pass {
+  color: green;
+  font-weight: bold;
+}
+
+.fail {
+  color: red;
+  font-weight: bold;
+}
+
+.total {
+  font-weight: bold;
+  color: #174f82;
+}
+
+.watermark {
+  position: absolute;
+  top: 45%;
+  left: 5%;
+  width: 90%;
+  text-align: center;
+  transform: rotate(-25deg);
+  font-size: 35px;
+  color: rgba(180, 0, 0, 0.10);
+  font-weight: bold;
+  pointer-events: none;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 60px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.print {
+  display: block;
+  margin: 20px auto;
+  background: #0755a0;
+}
+
+@media print {
+  body {
+    background: white;
+  }
+  .search-box, .print {
+    display: none;
+  }
+  .result {
+    display: block !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="search-box">
+<h3>વિદ્યાર્થી પરિણામ પોર્ટલ</h3>
+
+<div class="subtitle">
+શૈક્ષણિક વર્ષ 2026-2027<br>
+પ્રથમ પરીક્ષા પરિણામ
+</div>
+
+<select id="standard">
+<option value="9">ધોરણ 9</option>
+<option value="10">ધોરણ 10</option>
+<option value="11">ધોરણ 11</option>
+<option value="12" selected>ધોરણ 12</option>
+</select>
+
+<input
+type="number"
+id="book"
+placeholder="બુક નંબર દાખલ કરો"
+>
+
+<button onclick="showResult()">પરિણામ જુઓ</button>
+</div>
+
+<div class="result" id="result">
+
+<div class="watermark">SAMPLE RESULT</div>
+
+<div class="heading">
+વિદ્યાર્થી પરિણામ પોર્ટલ
+</div>
+
+<div class="heading">
+પ્રથમ પરીક્ષા ગુણપત્રક 2026-2027
+</div>
+
+<div class="heading dark">
+ગુણપત્રક / માર્કશીટ / Result
+</div>
+
+<div class="notice">
+SAMPLE / UNOFFICIAL — માત્ર ડેમો માટે
+</div>
+
+<div class="student">
+<b>નામ:</b> નમૂનાનો વિદ્યાર્થી<br>
+<b>પરીક્ષા નંબર:</b> <span id="exam">1232</span><br>
+<b>ધોરણ:</b> <span id="class">12</span><br>
+<b>શૈક્ષણિક વર્ષ:</b> 2026-2027
+</div>
+
+<table>
+<thead>
+<tr>
+<th>વિષય</th>
+<th>કુલ ગુણ</th>
+<th>મેળવેલ ગુણ</th>
+<th>પરિણામ</th>
+</tr>
+</thead>
+
+<tbody id="subjects"></tbody>
+
+<tfoot>
+<tr>
+<td colspan="2"><b>કુલ (Total)</b></td>
+<td class="total" id="total"></td>
+<td>700</td>
+</tr>
+
+<tr>
+<td colspan="3"><b>ટકાવારી</b></td>
+<td id="percentage"></td>
+</tr>
+
+<tr>
+<td colspan="3"><b>પરિણામ</b></td>
+<td id="finalResult"></td>
+</tr>
+</tfoot>
+</table>
+
+<div class="notice">
+નોંધ: આ વેબપેજ માત્ર શૈક્ષણિક HTML ડેમો છે.
+આ સત્તાવાર શાળાનું પરિણામ નથી.
+</div>
+
+<div class="footer">
+<span>વિદ્યાર્થીની સહી</span>
+<span>આચાર્યની સહી</span>
+</div>
+
+<button class="print" onclick="window.print()">
+🖨️ ડેમો પરિણામ પ્રિન્ટ કરો
+</button>
+
+</div>
+</div>
+
+<script>
+
+const data = [
+  {name:"ગુજરાતી (001)", marks:49},
+  {name:"English (013)", marks:35},
+  {name:"અર્થશાસ્ત્ર (022)", marks:39},
+  {name:"સંસ્કૃત (129)", marks:60},
+  {name:"સમાજશાસ્ત્ર (139)", marks:57},
+  {name:"મનોવિજ્ઞાન (141)", marks:50},
+  {name:"ભૂગોળ (148)", marks:37}
+];
+
+function showResult() {
+
+  let book = document.getElementById("book").value;
+
+  if (book !== "1232") {
+    alert("ડેમો માટે બુક નંબર 1232 દાખલ કરો.");
+    return;
+  }
+
+  let standard = document.getElementById("standard").value;
+
+  document.getElementById("exam").innerText = book;
+  document.getElementById("class").innerText = standard;
+
+  let total = 0;
+  let html = "";
+  let passed = true;
+
+  data.forEach(subject => {
+
+    let marks = subject.marks;
+    total += marks;
+
+    let status = marks >= 33 ? "PASS" : "FAIL";
+
+    if (marks < 33) passed = false;
+
+    html += `
+      <tr>
+        <td>${subject.name}</td>
+        <td>100</td>
+        <td>${marks}</td>
+        <td class="${status.toLowerCase()}">${status}</td>
+      </tr>
+    `;
+  });
+
+  let percentage = (total / 700 * 100).toFixed(2);
+
+  document.getElementById("subjects").innerHTML = html;
+  document.getElementById("total").innerText = total;
+  document.getElementById("percentage").innerText =
+    percentage + "%";
+
+  let result = passed ? "PASS" : "FAIL";
+
+  document.getElementById("finalResult").innerHTML =
+    `<span class="${result.toLowerCase()}">${result}</span>`;
+
+  document.getElementById("result").style.display = "block";
+
+  document.getElementById("result").scrollIntoView({
+    behavior: "smooth"
+  });
+}
+
+</script>
+
+</body>
+</html>
